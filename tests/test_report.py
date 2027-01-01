@@ -64,6 +64,20 @@ def test_text_color_and_clean(tmp_path):
     assert clean.strip() == "wirecheck: no findings (2 files checked in 0.12s)"
 
 
+def test_summary_line_accepts_a_duck_typed_result_without_stats(tmp_path):
+    from types import SimpleNamespace
+
+    result = SimpleNamespace(
+        root=tmp_path,
+        base="HEAD",
+        findings=[],
+        files_checked=["app/users.py"],
+        duration_s=0.1,
+        counts=lambda: {"error": 0, "warning": 0, "info": 0},
+    )
+    assert report.summary_line(result) == "wirecheck: no findings (1 file checked in 0.10s)"
+
+
 def test_json_schema(tmp_path):
     data = json.loads(report.render(make(tmp_path), "json"))
     assert data["version"] == 1
